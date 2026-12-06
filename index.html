@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Möbel-Deals</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --_grund: #f3f0ea; --_karte: #fffdf8; --_text: #1f1d18; --_leise: #6a6456; --_linie: #d6cebd;
+  --_gut: #17613f; --_warn: #8a5a0b; --_aus: #7a7466; --_schlecht: #a12a1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --_grund: #191815; --_karte: #24221d; --_text: #f2ecdf; --_leise: #a9a18e; --_linie: #4b4639;
+    --_gut: #86d3a4; --_warn: #f0c26b; --_aus: #9a9382; --_schlecht: #f29a8c; }
+}
+:root {
+  --karte: var(--card, var(--_karte)); --text: var(--foreground, var(--_text));
+  --leise: var(--muted-foreground, var(--_leise)); --linie: var(--border, var(--_linie));
+  --gut: var(--success, var(--_gut)); --warn: var(--warning, var(--_warn)); --aus: var(--_aus);
+  --schlecht: var(--destructive, var(--_schlecht));
+  --rund: var(--radius, .6rem);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html.eigenstaendig body { background: var(--_grund); }
+body { margin: 0; color: var(--text); font: 1rem/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif); }
+main { width: min(62rem, 100%); margin: 0 auto; }
+html.eigenstaendig main { padding: 1.25rem clamp(1rem, 4vw, 2rem) 4rem; }
+h1 { margin: 0; font: 600 clamp(1.7rem, 5vw, 2.4rem)/1.15 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+h2 { margin: .1rem 0 0; font-size: 1.3rem; line-height: 1.25; text-wrap: balance; }
+h3 { margin: 1.2rem 0 .4rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--leise); }
+p { margin: 0; }
+a { color: inherit; }
+button, select { font: inherit; color: inherit; }
+.kopf { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1.5rem; }
+.stand { color: var(--leise); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.hinweis { margin-top: .9rem; padding: .6rem .8rem; border-radius: var(--rund); font-size: .92rem;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.lage { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: 1rem 0 0; padding: 0; list-style: none;
+  color: var(--leise); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.lage b { color: var(--text); font-weight: 600; }
+.leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.1rem;
+  padding-bottom: .9rem; border-bottom: 1px solid var(--linie); }
+.reiter { display: flex; flex-wrap: wrap; gap: .35rem; margin-right: auto; }
+.reiter button, .knopf, select { min-height: 2.4rem; padding: .3rem .85rem; border: 1px solid var(--linie);
+  border-radius: 99rem; background: transparent; cursor: pointer; }
+.reiter button[aria-pressed="true"] { background: var(--text); color: var(--karte); border-color: var(--text); }
+.reiter button span { font-variant-numeric: tabular-nums; opacity: .75; margin-left: .3rem; }
+select { border-radius: var(--rund); background: var(--karte); }
+.knopf { border-radius: var(--rund); text-decoration: none; display: inline-flex; align-items: center; }
+.knopf.haupt { background: var(--text); color: var(--karte); border-color: var(--text); }
+:is(button, select, a, summary, .bild):focus-visible { outline: 2px solid var(--ring, var(--text)); outline-offset: 2px; }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .8rem; }
+.filter .reiter { margin-right: 0; }
+.filterzeile { display: flex; align-items: baseline; gap: .6rem; margin-top: .6rem; }
+.filterzeile > span { flex: 0 0 5.2rem; color: var(--leise); font-size: .85rem; }
+.filterzeile .reiter { margin-right: 0; min-width: 0; }
+.reiter button.mehr { border-style: dashed; color: var(--leise); }
+@media (max-width: 34rem) { .filterzeile { display: block; } .filterzeile > span { display: block; margin-bottom: .3rem; } }
+.filter input { flex: 1 1 14rem; min-width: 0; min-height: 2.4rem; padding: .3rem .85rem; border: 1px solid var(--linie);
+  border-radius: var(--rund); background: var(--karte); color: inherit; font: inherit; }
+.filter input:focus-visible { outline: 2px solid var(--ring, var(--text)); outline-offset: 2px; }
+.leer { margin-top: 1.5rem; padding: 1.2rem; border: 1px dashed var(--linie); border-radius: var(--rund); color: var(--leise); }
+.leer strong { color: var(--text); }
+
+.deal { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 0 1.4rem; margin-top: 1rem;
+  padding: 1rem; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--rund);
+  border-left: .3rem solid var(--aus); overflow-wrap: anywhere; }
+.deal.top { border-left-color: var(--gut); }
+.deal.pruefen { border-left-color: var(--warn); }
+.deal.ohne-bild { grid-template-columns: minmax(0, 1fr); }
+.bild { position: relative; align-self: start; aspect-ratio: 4 / 3; border-radius: calc(var(--rund) * .7); overflow: hidden;
+  background: color-mix(in srgb, var(--text) 8%, transparent); border: 0; padding: 0; cursor: pointer; width: 100%; }
+.bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bild span { position: absolute; right: .4rem; bottom: .4rem; padding: 0 .45rem; border-radius: 99rem; font-size: .75rem;
+  background: rgb(0 0 0 / .6); color: #fff; }
+.meta { color: var(--leise); font-size: .86rem; }
+.neu { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border-radius: 99rem; font-size: .75rem; font-weight: 600;
+  background: var(--gut); color: var(--karte); }
+.inserat { margin-top: .5rem; color: var(--leise); font-size: .92rem; }
+.herkunft { color: var(--leise); font-size: .92rem; }
+.gesehen { margin-top: .45rem; font-size: .92rem; }
+.echtheit { margin-top: .45rem; font-size: .92rem; padding-left: .6rem; border-left: 3px solid var(--warn); }
+.echtheit.gut { border-left-color: var(--gut); }
+.echtheit b { font-weight: 600; }
+.messung { display: grid; grid-template-columns: auto minmax(4rem, 1fr) auto; align-items: center; gap: .7rem;
+  margin-top: .8rem; font-size: .9rem; }
+.messung strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.balken { position: relative; height: .55rem; border-radius: 99rem; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.balken i { position: absolute; inset: 0 auto 0 0; border-radius: 99rem; background: var(--aus); }
+.balken.hoch i { background: var(--gut); }
+.balken.mittel i { background: var(--warn); }
+.balken b { position: absolute; top: -.25rem; bottom: -.25rem; width: 2px; background: var(--text); opacity: .55; }
+.marken { display: flex; flex-wrap: wrap; gap: .35rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .8rem; }
+.marken li { padding: .1rem .55rem; border-radius: 99rem; border: 1px solid var(--linie); }
+.marken .gut { border-color: transparent; color: var(--gut); background: color-mix(in srgb, var(--gut) 14%, transparent); }
+.marken .warn { border-color: transparent; color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.marken .schlecht { border-color: transparent; color: var(--schlecht); background: color-mix(in srgb, var(--schlecht) 14%, transparent); }
+.zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .6rem 1rem; margin: 1rem 0 0; }
+dt { color: var(--leise); font-size: .78rem; }
+dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.zahlen .gewinn dd { font-size: 1.35rem; line-height: 1.2; color: var(--gut); }
+.verworfen .zahlen .gewinn dd { color: inherit; }
+.gruende { margin: .9rem 0 0; padding-left: 1.1rem; color: var(--leise); font-size: .9rem; }
+.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.meldung { color: var(--leise); font-size: .85rem; }
+details { margin-top: 1rem; border-top: 1px solid var(--linie); grid-column: 1 / -1; }
+summary { padding-top: .7rem; cursor: pointer; font-weight: 600; font-size: .95rem; }
+.felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .6rem 1.2rem; margin: 0; }
+.felder dd { font-weight: 400; }
+textarea { display: block; width: 100%; padding: .6rem; resize: vertical; font: inherit; color: inherit;
+  background: transparent; border: 1px solid var(--linie); border-radius: calc(var(--rund) * .7); }
+footer { margin-top: 2.5rem; color: var(--leise); font-size: .85rem; }
+@media (max-width: 40rem) {
+  .deal { grid-template-columns: minmax(0, 1fr); }
+  .bild { margin-bottom: .9rem; aspect-ratio: 3 / 2; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="kopf">
+    <h1>Möbel-Deals</h1>
+    <p class="stand" id="stand"></p>
+  </div>
+  <div id="hinweise"></div>
+  <ul class="lage" id="lage"></ul>
+  <div class="leiste">
+    <div class="reiter" id="reiter" role="group" aria-label="Stufe"></div>
+    <label>Sortierung
+      <select id="sortierung">
+        <option value="chance">Beste Chance</option>
+        <option value="neu">Neueste zuerst</option>
+        <option value="gewinn">Höchster Nettogewinn</option>
+        <option value="wert">Höchster Verkaufswert</option>
+        <option value="preis">Höchster Inseratspreis</option>
+      </select>
+    </label>
+    <button type="button" class="knopf" id="ausgeblendete" hidden></button>
+  </div>
+  <div class="filter">
+    <input type="search" id="suche" placeholder="Suchen: Modell, Designer, Marke, Titel, Ort" aria-label="Funde durchsuchen" autocomplete="off">
+  </div>
+  <div class="filterzeile"><span id="arten-name">Kategorie</span><div class="reiter" id="arten" role="group" aria-labelledby="arten-name"></div></div>
+  <div class="filterzeile"><span id="marken-name">Marke</span><div class="reiter" id="marken" role="group" aria-labelledby="marken-name"></div></div>
+  <div id="liste" aria-live="polite"></div>
+  <footer id="fuss"></footer>
+</main>
+<script id="daten" type="application/json">{"verschluesselt": {"daten": "daten.bin", "version": 1}}</script>
+<script>
+(async () => {
+  'use strict';
+  if (window.self === window.top) document.documentElement.classList.add('eigenstaendig');
+  const $ = (id) => document.getElementById(id);
+
+  // Alle Inhalte stammen aus fremden Inseraten: ausschließlich als Text einsetzen, nie als HTML.
+  function el(tag, eigenschaften = {}, ...kinder) {
+    const knoten = document.createElement(tag);
+    for (const [name, wert] of Object.entries(eigenschaften)) {
+      if (wert === null || wert === undefined || wert === false) continue;
+      if (name === 'text') knoten.textContent = wert;
+      else if (name === 'klasse') knoten.className = wert;
+      else knoten.setAttribute(name, wert === true ? '' : wert);
+    }
+    for (const kind of kinder.flat()) if (kind) knoten.append(kind);
+    return knoten;
+  }
+
+  // Merkt sich nur Bedienzustand (gesehen, ausgeblendet, Reiter), je Seitenadresse getrennt. Nie den Schlüssel.
+  const speicherort = `moebel:${location.pathname}:`;
+  const speicher = {
+    lesen(name, ersatz) {
+      try { const wert = localStorage.getItem(speicherort + name); return wert === null ? ersatz : JSON.parse(wert); }
+      catch { return ersatz; }
+    },
+    schreiben(name, wert) { try { localStorage.setItem(speicherort + name, JSON.stringify(wert)); } catch { /* ohne Speicher weiter */ } },
+  };
+  try { localStorage.removeItem('moebel.schluessel'); } catch { /* ohne Speicher weiter */ }
+
+  // Online-Fassung: Daten und Fotos liegen verschlüsselt neben der Seite, der Schlüssel steht nur hinter dem # im Link.
+  // Er wird nicht an den Server gesendet und nirgends gespeichert. Verfahren wie in src/moebel/online.py (AES-256-GCM, Datei = 12 Byte Nonce + Chiffrat).
+  /* krypto:anfang */
+  async function aesSchluessel(text) {
+    const roh = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (zeichen) => zeichen.charCodeAt(0));
+    if (roh.length !== 32) throw new Error('Schlüssel hat die falsche Länge');
+    const hmac = await crypto.subtle.importKey('raw', roh, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const abgeleitet = await crypto.subtle.sign('HMAC', hmac, new TextEncoder().encode('moebel-online-v1/aes'));
+    return crypto.subtle.importKey('raw', abgeleitet, 'AES-GCM', false, ['decrypt']);
+  }
+  function oeffnen(schluessel, bytes) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, schluessel, bytes.subarray(12));
+  }
+  /* krypto:ende */
+  let onlineSchluessel = null;
+  async function holen(adresse, frisch) {
+    const antwort = await fetch(adresse, frisch ? { cache: 'no-store' } : {});
+    if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+    return oeffnen(onlineSchluessel, new Uint8Array(await antwort.arrayBuffer()));
+  }
+  async function onlineDaten(angabe) {
+    const treffer = /[#&]k=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash);
+    const text = treffer ? treffer[1] : null;
+    if (!text) throw new Error('Diese Seite öffnet sich nur über deinen persönlichen Link. Der Teil hinter dem # gehört dazu.');
+    if (!window.crypto || !crypto.subtle) throw new Error('Dieser Browser kann die Seite nicht entschlüsseln. Bitte über https öffnen.');
+    try { onlineSchluessel = await aesSchluessel(text); }
+    catch { throw new Error('Der Schlüssel im Link ist unvollständig. Bitte den ganzen Link verwenden.'); }
+    let inhalt;
+    try { inhalt = await holen(angabe.daten, true); }
+    catch (fehler) {
+      if (fehler.name !== 'OperationError') throw new Error('Die Daten konnten nicht geladen werden. Bitte später neu laden.');
+      throw new Error('Der Schlüssel im Link passt nicht zu dieser Seite.');
+    }
+    return JSON.parse(new TextDecoder().decode(inhalt));
+  }
+
+  let D;
+  try { D = JSON.parse($('daten').textContent); } catch { D = null; }
+  if (D && D.verschluesselt) {
+    $('liste').replaceChildren(el('p', { klasse: 'leer', text: 'Seite wird geladen und entschlüsselt …' }));
+    try { D = await onlineDaten(D.verschluesselt); }
+    catch (fehler) { $('liste').replaceChildren(el('p', { klasse: 'leer', text: fehler.message })); return; }
+    $('liste').replaceChildren();
+  }
+  if (!D || !Array.isArray(D.deals)) {
+    $('liste').append(el('p', { klasse: 'leer', text: 'Diese Datei ist die Vorlage ohne Daten. Die Seite entsteht mit „python -m moebel seite".' }));
+    return;
+  }
+
+  // Fotos: lokal direkt, online erst entschlüsseln, sobald die Karte in Sichtweite kommt.
+  const bildadressen = new Map();
+  function bildtyp(bytes) {
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+    if (bytes[0] === 0x89 && bytes[1] === 0x50) return 'image/png';
+    if (bytes[0] === 0x47 && bytes[1] === 0x49) return 'image/gif';
+    if (bytes[0] === 0x52 && bytes[8] === 0x57) return 'image/webp';
+    return '';
+  }
+  function bildadresse(name) {
+    if (!onlineSchluessel) return Promise.resolve(name);
+    if (!bildadressen.has(name)) {
+      bildadressen.set(name, holen(name + '.bin', false)
+        .then((inhalt) => URL.createObjectURL(new Blob([inhalt], { type: bildtyp(new Uint8Array(inhalt)) }))));
+    }
+    return bildadressen.get(name);
+  }
+  function laden(img) {
+    const name = img.dataset.bild;
+    bildadresse(name).then((adresse) => { if (img.dataset.bild === name) img.src = adresse; })
+      .catch(() => { bildadressen.delete(name); });
+  }
+  const sichtweite = 'IntersectionObserver' in window ? new IntersectionObserver((eintraege) => {
+    for (const eintrag of eintraege) if (eintrag.isIntersecting) { sichtweite.unobserve(eintrag.target); laden(eintrag.target); }
+  }, { rootMargin: '400px' }) : null;
+  function zeigen(img, name, sofort) {
+    img.dataset.bild = name;
+    if (!onlineSchluessel) img.src = name;
+    else if (sofort || !sichtweite) laden(img);
+    else sichtweite.observe(img);
+  }
+
+  const STUFEN = { top: 'Top', pruefen: 'Prüfen', verworfen: 'Erkannt, kein Deal' };
+  const BASIS = { erzielt_belegt: ['Preis belegt · erzielt', 'gut'], angebot_belegt: ['Preis belegt · Angebot', ''],
+    katalog_schaetzung: ['Wert geschätzt', 'warn'] };
+  const ECHTHEIT = { original: ['Original wahrscheinlich', 'gut', 'Die Fotos sprechen für ein Original.'],
+    offen: ['Echtheit offen', 'warn', 'Die Fotos reichen für kein Urteil.'],
+    nachbau: ['Nachbau wahrscheinlich', 'schlecht', 'Die Fotos sprechen für einen Nachbau.'] };
+  // Ältere Ergebnisse kennen nur „Original wahrscheinlich: ja oder nein".
+  const echtheitsurteil = (deal) => (deal.echtheit && deal.echtheit.urteil in ECHTHEIT ? deal.echtheit.urteil
+    : deal.original_wahrscheinlich ? 'original' : 'offen');
+  const euro = new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const geld = (wert) => (typeof wert === 'number' ? euro.format(wert) : '–');
+  const prozent = (anteil) => (typeof anteil === 'number' ? Math.round(anteil * 100) + ' %' : '–');
+  const zeitpunkt = (text) => { const zeit = text ? Date.parse(text) : NaN; return Number.isNaN(zeit) ? null : zeit; };
+
+  function vor(text) {
+    const zeit = zeitpunkt(text);
+    if (zeit === null) return text || '';
+    const minuten = Math.max(0, Math.round((Date.now() - zeit) / 60000));
+    if (minuten < 1) return 'gerade eben';
+    if (minuten < 60) return `vor ${minuten} Min.`;
+    if (minuten < 60 * 36) return `vor ${Math.round(minuten / 60)} Std.`;
+    return `vor ${Math.round(minuten / 1440)} Tagen`;
+  }
+
+  const gesehen = new Set(speicher.lesen('gesehen', []));
+  const ausgeblendet = new Set(speicher.lesen('ausgeblendet', []));
+  const erstbesuch = gesehen.size === 0;
+  let stufe = speicher.lesen('stufe', 'top');
+  if (!(stufe in STUFEN)) stufe = 'top';
+  let zeigeAusgeblendete = false;
+  // Zwei Filter, in jedem sind mehrere Werte wählbar. Innerhalb eines Filters genügt ein Treffer (Vitra oder Knoll),
+  // zwischen den Filtern müssen alle passen (Stühle und Vitra). Ohne Auswahl zählt alles.
+  const ARTEN = ['Stühle', 'Sessel', 'Sofas', 'Tische', 'Schränke & Regale', 'Leuchten', 'USM', 'Sonstiges'];
+  // Marken stehen in fester Reihenfolge: die großen Häuser zuerst, „Andere" am Ende. Mehr als acht klappen ein.
+  const MARKEN = Array.isArray(D.marken) ? D.marken : [...new Set(D.deals.flatMap((deal) => deal.marken || []))];
+  const FILTER = [{ id: 'arten', werte: ARTEN }, { id: 'marken', werte: MARKEN, kurz: 8, offen: false }];
+  for (const filter of FILTER) filter.wahl = new Set(speicher.lesen(filter.id, []).filter((wert) => filter.werte.includes(wert)));
+  const passt = (deal, filter) => !filter.wahl.size || (deal[filter.id] || []).some((wert) => filter.wahl.has(wert));
+  const gefiltert = () => FILTER.some((filter) => filter.wahl.size);
+  let suchtext = '';
+  // Gesucht wird auch in dem, was die Bildprüfung erkannt hat: „USM" findet ein als „Metallschrank" inseriertes Stück.
+  const suchfelder = new Map();
+  function suchfeld(deal) {
+    if (!suchfelder.has(deal.id)) {
+      suchfelder.set(deal.id, [deal.titel, deal.modell, deal.designer, deal.hersteller, deal.ort, deal.sichtbar,
+        deal.vorstufe && deal.vorstufe.vermutung, ...(deal.arten || []), ...(deal.marken || [])].filter(Boolean).join(' ').toLowerCase());
+    }
+    return suchfelder.get(deal.id);
+  }
+  const zurSuche = (deal) => suchtext.split(/\s+/).filter(Boolean).every((wort) => suchfeld(deal).includes(wort));
+  $('sortierung').value = speicher.lesen('sortierung', 'chance');
+  if (!$('sortierung').value) $('sortierung').value = 'chance';
+
+  const reihenfolge = {
+    chance: (a, b) => (b.erwartungswert ?? -Infinity) - (a.erwartungswert ?? -Infinity),
+    neu: (a, b) => (zeitpunkt(b.online_seit || b.erfasst_am) ?? 0) - (zeitpunkt(a.online_seit || a.erfasst_am) ?? 0),
+    gewinn: (a, b) => (b.nettogewinn ?? -Infinity) - (a.nettogewinn ?? -Infinity),
+    wert: (a, b) => (b.vk_ziel ?? -Infinity) - (a.vk_ziel ?? -Infinity),
+    preis: (a, b) => (b.preis_eur ?? -Infinity) - (a.preis_eur ?? -Infinity),
+  };
+
+  function wasEsIst(deal) {
+    if (deal.katalog_id) return '';
+    const text = (deal.vorstufe && deal.vorstufe.vermutung) || deal.sichtbar || '';
+    const kurz = text.length > 220 ? text.slice(0, 217).trimEnd() + ' …' : text;
+    if (deal.modell) return 'Nicht im Katalog, deshalb ohne Wertangabe.' + (kurz ? ' ' + kurz : '');
+    return kurz ? 'Auf dem Foto: ' + kurz : '';
+  }
+
+  function felder(zeilen) {
+    return el('dl', { klasse: 'felder' }, zeilen.filter(([, wert]) => wert !== null && wert !== undefined && wert !== '')
+      .map(([name, wert]) => el('div', {}, el('dt', { text: name }), el('dd', { text: String(wert) }))));
+  }
+
+  // Sagt auf der Karte, ob das Original belegt ist und woran das Urteil hängt.
+  function echtheitszeile(deal) {
+    if (!deal.modell) return null;
+    const urteil = echtheitsurteil(deal);
+    const e = deal.echtheit || {};
+    const kurz = (text) => (text && text.length > 240 ? text.slice(0, 237).trimEnd() + ' …' : text || '');
+    const fotos = (deal.bilder || []).length;
+    const zahl = fotos > 1 ? ` (${fotos} Fotos gezeigt)` : '';
+    if (urteil === 'original') {
+      return el('p', { klasse: 'echtheit gut' }, el('b', { text: 'Original wahrscheinlich. ' }), kurz(e.dafuer) || 'Die Fotos sprechen für ein Original.');
+    }
+    return el('p', { klasse: 'echtheit' }, el('b', { text: 'Original nicht belegt. ' }),
+      kurz(e.dagegen) || 'Die Fotos reichen für kein Urteil. Bitte ein Foto vom Etikett oder der Prägung verlangen.', zahl);
+  }
+
+  function marken(deal) {
+    const liste = [];
+    if (deal.empfehlung === 'kaufen') liste.push(['Kaufempfehlung', 'gut']);
+    const zweit = deal.zweitmeinung;
+    if (deal.modell) {
+      const [text, klasse] = ECHTHEIT[echtheitsurteil(deal)];
+      liste.push([text, klasse]);
+      if (deal.original_wahrscheinlich && zweit && zweit.original_wahrscheinlich === false) {
+        liste.push([`${zweit.modell} zweifelt am Original`, 'warn']);
+      }
+    }
+    if (zweit) {
+      liste.push(zweit.einig ? [`Zwei Modelle einig (${zweit.modell})`, 'gut']
+        : [`Modelle uneinig: ${zweit.modell} sieht ${zweit.modell_name || 'kein Katalogmodell'}`, 'warn']);
+    }
+    if (deal.nachfrage === 'hoch') liste.push(['Sehr gefragt', 'gut']);
+    if (deal.nachfrage === 'gering') liste.push(['Wenig gefragt', 'warn']);
+    if (deal.zweitmeinung_offen) liste.push(['Zweitmeinung fehlt', 'warn']);
+    if (deal.stueck > 1) liste.push([`Satz aus ${deal.stueck} Stück gerechnet`, '']);
+    if (deal.preis_offen) liste.push(['Preis offen', 'warn']);
+    if (BASIS[deal.preisbasis]) liste.push(BASIS[deal.preisbasis]);
+    if ((deal.land === 'CH' || deal.land === 'LI') && !deal.preis_offen) liste.push(['Einfuhr eingerechnet', '']);
+    if (deal.rohdaten_unvollstaendig) liste.push(['Inseratsdaten unvollständig', 'warn']);
+    return el('ul', { klasse: 'marken' }, liste.map(([text, klasse]) => el('li', { klasse, text })));
+  }
+
+  function bild(deal) {
+    if (!deal.bilder || !deal.bilder.length) return null;
+    let stelle = 0;
+    const img = el('img', { alt: `Foto zum Inserat „${deal.titel}"`, loading: 'lazy' });
+    zeigen(img, deal.bilder[0], false);
+    const zaehler = deal.bilder.length > 1 ? el('span', { text: `1/${deal.bilder.length}` }) : null;
+    const knopf = el('button', { type: 'button', klasse: 'bild', 'aria-label': 'Nächstes Foto' }, img, zaehler);
+    if (zaehler) knopf.addEventListener('click', () => {
+      stelle = (stelle + 1) % deal.bilder.length;
+      zeigen(img, deal.bilder[stelle], true);
+      zaehler.textContent = `${stelle + 1}/${deal.bilder.length}`;
+    });
+    else knopf.disabled = true;
+    return knopf;
+  }
+
+  async function kopieren(text, meldung, feld) {
+    try { await navigator.clipboard.writeText(text); meldung.textContent = 'Kopiert.'; }
+    catch {
+      if (feld) { feld.closest('details').open = true; feld.focus(); feld.select(); }
+      meldung.textContent = 'Text markiert. Bitte von Hand kopieren.';
+    }
+  }
+
+  function einzelheiten(deal) {
+    const teile = [];
+    let feld = null;
+    if (deal.nachricht) {
+      feld = el('textarea', { readonly: true, rows: 9, 'aria-label': 'Nachrichtenentwurf' });
+      feld.value = deal.nachricht.text;
+      teile.push(el('h3', { text: 'Nachrichtenentwurf' }), feld);
+    }
+    if (deal.modell) {
+      const zweit = deal.zweitmeinung;
+      teile.push(el('h3', { text: 'Echtheit' }), felder([
+        ['Urteil nach den Fotos', ECHTHEIT[echtheitsurteil(deal)][2]],
+        ['Spricht für ein Original', deal.echtheit ? deal.echtheit.dafuer : null],
+        ['Spricht dagegen oder ist nicht zu sehen', deal.echtheit ? deal.echtheit.dagegen : null],
+        ['Zweites Modell', zweit && typeof zweit.original_wahrscheinlich === 'boolean'
+          ? `${zweit.modell} ${zweit.original_wahrscheinlich ? 'hält das Stück ebenfalls für ein Original' : 'hält das Original für nicht gesichert'}` : null],
+        ['Am Stück selbst prüfen', deal.echtheit_merkmale], ['Typische Nachbauten', deal.verwechslung],
+      ]));
+    }
+    teile.push(el('h3', { text: 'Erkennung' }), felder([
+      ['Auf den Fotos sichtbar', deal.sichtbar], ['Begründung', deal.begruendung], ['Zweifel', deal.zweifel],
+      ['Zustand', [deal.zustand, deal.zustand_notiz].filter(Boolean).join('. ')],
+      ['Anzahl', deal.anzahl], ['Wert bezieht sich auf', deal.einheit],
+      ['Erster Blick', deal.vorstufe ? `${deal.vorstufe.modell}: ${prozent(deal.vorstufe.verdacht)} Designverdacht. ${deal.vorstufe.vermutung || ''}` : null],
+      ['Zweitmeinung', deal.zweitmeinung ? `${deal.zweitmeinung.modell}: ${deal.zweitmeinung.modell_name || 'kein Katalogmodell'}, ${prozent(deal.zweitmeinung.konfidenz)}` : null],
+      ['Noch zu klären', (deal.fragen || []).join(' ')], ['Hinweise', (deal.hinweise || []).join(' · ')],
+      ['Vorfilter', deal.vorfilter_notiz],
+    ]));
+    if (typeof deal.gesamteinsatz === 'number') {
+      const abschlaege = Object.entries(deal.abschlaege || {}).map(([art, satz]) => `${art} ${satz} %`).join(', ');
+      teile.push(el('h3', { text: 'Rechnung' }), felder([
+        ['Einkauf', geld(deal.preis_eur)], [`Transport (${deal.transportart || '–'})`, geld(deal.transport)],
+        ['Einfuhr', deal.einfuhr ? geld(deal.einfuhr) : null], ['Gesamteinsatz', geld(deal.gesamteinsatz)],
+        ['Verkaufsziel', geld(deal.vk_ziel)], ['Risikoabschläge', abschlaege], ['Erwarteter Erlös', geld(deal.vk_erwartet)],
+        ['Verkaufsgebühren', geld(deal.verkaufskosten)], ['Aufbereitung', geld(deal.aufbereitung)],
+      ]));
+    }
+    const plan = deal.verkaufsplan;
+    if (plan) {
+      teile.push(el('h3', { text: 'Verkaufsplan' }), felder([
+        ['Startpreis', geld(plan.startpreis)], ['Zielpreis', geld(plan.zielpreis)], ['Nicht unter', geld(plan.untergrenze)],
+        ['Kanäle', (plan.kanaele || []).join(', ')],
+        ...(plan.preissenkung || []).map((schritt) => [`Nach ${schritt.nach_tagen} Tagen senken auf`, geld(schritt.preis_eur)]),
+        ['Neu bewerten nach', plan.haltedauer_warnung_tage ? `${plan.haltedauer_warnung_tage} Tagen` : null],
+      ]));
+    }
+    return [el('details', {}, el('summary', { text: 'Nachricht, Echtheit, Rechnung und Verkaufsplan' }), teile), feld];
+  }
+
+  function karte(deal) {
+    const k = deal.konfidenz;
+    const schwelle = D.regeln?.top?.min_konfidenz ?? 0.75;
+    const pruefschwelle = D.regeln?.pruefen?.min_konfidenz ?? 0.45;
+    const ort = [deal.ort, typeof deal.entfernung_km === 'number' ? `${Math.round(deal.entfernung_km)} km` : null].filter(Boolean).join(' · ');
+    const alter = deal.online_seit ? `online ${vor(deal.online_seit)}` : `erfasst ${vor(deal.erfasst_am)}`;
+    const preis = deal.preis_offen ? 'offen' : typeof deal.preis === 'number'
+      ?(deal.waehrung === 'EUR' ? geld(deal.preis) : `${Math.round(deal.preis).toLocaleString('de-AT')} ${deal.waehrung} (${geld(deal.preis_eur)})`) : '–';
+    const [mehr, feld] = einzelheiten(deal);
+    const meldung = el('span', { klasse: 'meldung', role: 'status' });
+    const aktionen = [];
+    if (deal.url && /^https?:\/\//i.test(deal.url)) {
+      aktionen.push(el('a', { klasse: 'knopf haupt', href: deal.url, target: '_blank', rel: 'noopener noreferrer', text: 'Inserat öffnen' }));
+    }
+    if (deal.nachricht) {
+      const knopf = el('button', { type: 'button', klasse: 'knopf', text: 'Nachricht kopieren' });
+      knopf.addEventListener('click', () => kopieren(deal.nachricht.text, meldung, feld));
+      aktionen.push(knopf);
+    }
+    const weg = el('button', { type: 'button', klasse: 'knopf', text: ausgeblendet.has(deal.id) ? 'Wieder einblenden' : 'Ausblenden' });
+    weg.addEventListener('click', () => {
+      if (ausgeblendet.has(deal.id)) ausgeblendet.delete(deal.id); else ausgeblendet.add(deal.id);
+      speicher.schreiben('ausgeblendet', [...ausgeblendet]);
+      zeichnen();
+    });
+    aktionen.push(weg, meldung);
+    const foto = bild(deal);
+    const neu = !erstbesuch && !gesehen.has(deal.id);
+    return el('article', { klasse: `deal ${deal.stufe}${foto ? '' : ' ohne-bild'}` }, foto, el('div', {},
+      el('p', { klasse: 'meta' }, [deal.quelle, ort, alter].filter(Boolean).join(' · '), neu ? el('span', { klasse: 'neu', text: 'Neu' }) : null),
+      el('p', { klasse: 'inserat', text: `Inseriert als „${deal.titel}"` }),
+      el('h2', { text: deal.modell || 'Kein Designklassiker erkannt' }),
+      el('p', { klasse: 'herkunft', text: [deal.designer, deal.hersteller].filter(Boolean).join(' · ') }),
+      // Was das Bildmodell tatsächlich sieht, auch wenn es kein Katalogstück ist.
+      wasEsIst(deal) ? el('p', { klasse: 'gesehen', text: wasEsIst(deal) }) : null,
+      echtheitszeile(deal),
+      el('div', { klasse: 'messung' }, el('span', { text: 'Erkennung' }),
+        el('div', { klasse: `balken ${k >= schwelle ? 'hoch' : k >= pruefschwelle ? 'mittel' : ''}`, role: 'img',
+          'aria-label': `Erkennungswahrscheinlichkeit ${prozent(k)}, Schwelle für die Top-Liste ${prozent(schwelle)}` },
+          el('i', { style: `width:${Math.round((k || 0) * 100)}%` }), el('b', { style: `left:${Math.round(schwelle * 100)}%` })),
+        el('strong', { text: prozent(k) })),
+      marken(deal),
+      el('dl', { klasse: 'zahlen' },
+        el('div', {}, el('dt', { text: 'Preis' }), el('dd', { text: preis })),
+        el('div', {}, el('dt', { text: 'Höchstens zahlen' }), el('dd', { text: geld(deal.max_einkauf) })),
+        el('div', {}, el('dt', { text: 'Verkaufsziel' }), el('dd', { text: geld(deal.vk_ziel) })),
+        el('div', { klasse: 'gewinn' }, el('dt', { text: 'Nettogewinn' }), el('dd', { text: geld(deal.nettogewinn) })),
+        el('div', {}, el('dt', { text: 'Aufschlag' }), el('dd', { text: typeof deal.aufschlag_pct === 'number' ? Math.round(deal.aufschlag_pct) + ' %' : '–' }))),
+      (deal.gruende || []).length ? el('ul', { klasse: 'gruende' }, deal.gruende.map((grund) => el('li', { text: grund }))) : null,
+      el('div', { klasse: 'aktionen' }, aktionen)), mehr);
+  }
+
+  function leertext() {
+    const top = D.regeln?.top || {};
+    if (!(D.quellen || []).length) {
+      return el('p', { klasse: 'leer' }, el('strong', { text: 'Noch keine Quelle angeschlossen. ' }),
+        'Sobald Suchagenten-Mails oder der eBay-Zugang Inserate liefern, prüft der Scanner jedes davon am Foto und zeigt hier das Ergebnis.');
+    }
+    if (gefiltert() || suchtext) return el('p', { klasse: 'leer', text: `Kein Fund in „${STUFEN[stufe]}" für diese Auswahl. Die Zahlen an den Reitern zeigen, wo etwas passt.` });
+    if (stufe !== 'top') return el('p', { klasse: 'leer', text: `Keine Einträge in „${STUFEN[stufe]}".` });
+    return el('p', { klasse: 'leer' }, el('strong', { text: 'Gerade kein Top-Angebot. ' }),
+      `In diese Liste kommt nur, was mit mindestens ${prozent(top.min_konfidenz)} erkannt ist, als Original wahrscheinlich gilt, `
+      + `mindestens ${geld(top.min_nettogewinn_eur)} netto bringt und den Einsatz um mindestens ${top.min_aufschlag_pct} % übertrifft. `
+      + 'Schwächere Treffer stehen unter „Prüfen".');
+  }
+
+  function zeichnen(springen) {
+    const offen = (deal) => (zeigeAusgeblendete || !ausgeblendet.has(deal.id)) && zurSuche(deal);
+    const sichtbar = (deal) => offen(deal) && FILTER.every((filter) => passt(deal, filter));
+    const anzahl = { top: 0, pruefen: 0, verworfen: 0 };
+    for (const deal of D.deals) if (sichtbar(deal) && deal.stufe in anzahl) anzahl[deal.stufe]++;
+    // Nach einer Auswahl oder Suche zum ersten Reiter wechseln, der etwas zeigt. Sonst wirkt der Filter wirkungslos.
+    if (springen && !anzahl[stufe]) stufe = Object.keys(anzahl).find((name) => anzahl[name]) || stufe;
+    for (const filter of FILTER) {
+      // Die Zahl an jedem Knopf gilt für die Auswahl im jeweils anderen Filter und für die Suche.
+      const zahl = {};
+      for (const deal of D.deals) {
+        if (!offen(deal) || !FILTER.every((anderer) => anderer === filter || passt(deal, anderer))) continue;
+        for (const wert of deal[filter.id] || []) zahl[wert] = (zahl[wert] || 0) + 1;
+      }
+      const filterknopf = (name, aktiv, anzahl, klick) => {
+        const knopf = el('button', { type: 'button', 'aria-pressed': String(aktiv) }, name, anzahl === null ? null : el('span', { text: anzahl }));
+        knopf.addEventListener('click', () => { klick(); speicher.schreiben(filter.id, [...filter.wahl]); zeichnen(true); });
+        return knopf;
+      };
+      const werte = filter.werte.filter((wert) => zahl[wert] || filter.wahl.has(wert));
+      // Lange Listen zeigen zuerst die vorderen Werte und alles Gewählte, der Rest klappt auf.
+      const klappbar = filter.kurz && werte.length > filter.kurz + 1;
+      const gezeigt = klappbar && !filter.offen ? werte.filter((wert, stelle) => stelle < filter.kurz || filter.wahl.has(wert) || wert === 'Andere') : werte;
+      const mehr = klappbar ? el('button', { type: 'button', klasse: 'mehr', 'aria-expanded': String(filter.offen),
+        text: filter.offen ? 'Weniger' : `+ ${werte.length - gezeigt.length} weitere` }) : null;
+      if (mehr) mehr.addEventListener('click', () => { filter.offen = !filter.offen; zeichnen(); });
+      $(filter.id).replaceChildren(filterknopf('Alle', !filter.wahl.size, null, () => filter.wahl.clear()),
+        ...gezeigt.map((wert) => filterknopf(wert, filter.wahl.has(wert),
+          zahl[wert] || 0, () => { if (!filter.wahl.delete(wert)) filter.wahl.add(wert); })),
+        ...(mehr && (filter.offen || werte.length > gezeigt.length) ? [mehr] : []));
+    }
+    $('reiter').replaceChildren(...Object.entries(STUFEN).map(([schluessel, name]) => {
+      const knopf = el('button', { type: 'button', 'aria-pressed': String(schluessel === stufe) }, name, el('span', { text: anzahl[schluessel] }));
+      knopf.addEventListener('click', () => { stufe = schluessel; speicher.schreiben('stufe', stufe); zeichnen(); });
+      return knopf;
+    }));
+    const versteckt = D.deals.filter((deal) => ausgeblendet.has(deal.id)).length;
+    $('ausgeblendete').hidden = versteckt === 0;
+    $('ausgeblendete').textContent = zeigeAusgeblendete ? 'Ausgeblendete verbergen' : `Ausgeblendete zeigen (${versteckt})`;
+    const auswahl = D.deals.filter((deal) => deal.stufe === stufe && sichtbar(deal))
+      .sort(reihenfolge[$('sortierung').value] || reihenfolge.chance);
+    $('liste').replaceChildren(...(auswahl.length ? auswahl.map(karte) : [leertext()]));
+    document.title = (anzahl.top ? `(${anzahl.top}) ` : '') + 'Möbel-Deals';
+  }
+
+  function kopfzeile() {
+    const zeit = zeitpunkt(D.stand);
+    const uhr = zeit === null ? '' : new Date(zeit).toLocaleString('de-AT', { dateStyle: 'medium', timeStyle: 'short' });
+    $('stand').textContent = `Aktualisiert ${vor(D.stand)} · ${uhr}`;
+    const hinweise = [];
+    if (D.beispiel) hinweise.push('Beispieldaten: Diese Inserate sind frei erfunden.');
+    if (typeof D.hinweis === 'string' && D.hinweis) hinweise.push(D.hinweis);
+    if (zeit !== null && Date.now() - zeit > 90 * 60000) {
+      hinweise.push(`Die Seite wurde seit ${vor(D.stand).replace('vor ', '')} nicht mehr neu geschrieben. Läuft „python -m moebel wache" noch?`);
+    }
+    $('hinweise').replaceChildren(...hinweise.map((text) => el('p', { klasse: 'hinweis', text })));
+  }
+
+  const z = D.zaehler || {};
+  $('lage').append(...[['Inserate erfasst', z.erfasst], ['ohne Bildprüfung aussortiert (Region, Budget, Massenware)', z.aussortiert],
+    ['warten auf die Bildprüfung', z.wartet_auf_erkennung], ['ohne Foto nicht prüfbar', z.ohne_bild || null],
+    ['Bildprüfung gescheitert', z.erkennung_gescheitert || null], ['abgelaufen und entfernt', z.abgelaufen || null],
+    ['am Foto geprüft', z.bewertet], ['davon gewöhnliche Möbel, hier nicht gezeigt', z.gewoehnlich], ['davon Nachbauten, hier nicht gezeigt', z.nachbauten || null]]
+    .filter(([, wert]) => typeof wert === 'number').map(([name, wert]) => el('li', {}, el('b', { text: wert.toLocaleString('de-AT') }), ' ' + name)));
+  const quellen = (D.quellen || []).map((quelle) => `${quelle.name} ${quelle.anzahl} (zuletzt ${vor(quelle.zuletzt_erfasst)})`).join(' · ');
+  $('fuss').append(el('p', { text: quellen ? `Quellen: ${quellen}` : 'Noch keine Quelle hat Inserate geliefert.' }),
+    el('p', { text: 'Die Erkennungswahrscheinlichkeit ist die Einschätzung der Bildmodelle, keine gemessene Trefferquote. '
+      + 'Gewinne ohne Preisbeleg beruhen auf vorsichtigen Schätzwerten. Nachrichten sendest du selbst.' }));
+
+  $('sortierung').addEventListener('change', () => { speicher.schreiben('sortierung', $('sortierung').value); zeichnen(); });
+  $('suche').addEventListener('input', () => { suchtext = $('suche').value.trim().toLowerCase(); zeichnen(true); });
+  $('ausgeblendete').addEventListener('click', () => { zeigeAusgeblendete = !zeigeAusgeblendete; zeichnen(); });
+  kopfzeile();
+  zeichnen(gefiltert());
+
+  // „Neu" bleibt für diesen Besuch stehen und gilt erst als gesehen, wenn die Seite wirklich sichtbar war.
+  setTimeout(() => {
+    if (document.visibilityState === 'visible') speicher.schreiben('gesehen', D.deals.map((deal) => deal.id));
+  }, 10000);
+  // Die Datei wird vom Scanner neu geschrieben. Neu laden, solange nichts aufgeklappt oder markiert ist.
+  let minuten = 0;
+  setInterval(() => {
+    kopfzeile();
+    minuten++;
+    const beschaeftigt = document.querySelector('details[open]') || document.activeElement?.tagName === 'TEXTAREA' || suchtext;
+    if (minuten >= 5 && !beschaeftigt && document.visibilityState === 'visible') location.reload();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
